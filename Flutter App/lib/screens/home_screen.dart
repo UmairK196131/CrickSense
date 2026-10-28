@@ -5,6 +5,7 @@ import '../providers/session_provider.dart';
 import '../widgets/stats_card.dart';
 import '../widgets/session_card.dart';
 import 'camera_screen.dart';
+import 'delivery_result_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -308,7 +309,96 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    if (provider.currentSession!.deliveries.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      const Text(
+                        'DELIVERIES IN SPELL (TAP TO VIEW PITCH MAP)',
+                        style: TextStyle(
+                          color: CrickSenseColors.textSecondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 88,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: provider.currentSession!.deliveries.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (context, idx) {
+                            final delivery = provider.currentSession!.deliveries[idx];
+                            return InkWell(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => DeliveryResultScreen(
+                                      delivery: delivery,
+                                      session: provider.currentSession,
+                                    ),
+                                  ),
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                width: 136,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: CrickSenseColors.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: CrickSenseColors.border),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Ball #${delivery.deliveryNumber}',
+                                          style: const TextStyle(
+                                            color: CrickSenseColors.textSecondary,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 10,
+                                          color: CrickSenseColors.primaryGreen,
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${delivery.releaseSpeedKph.toStringAsFixed(1)} km/h',
+                                      style: const TextStyle(
+                                        color: CrickSenseColors.speedGold,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    Text(
+                                      delivery.formattedLength,
+                                      style: const TextStyle(
+                                        color: CrickSenseColors.primaryGreen,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(

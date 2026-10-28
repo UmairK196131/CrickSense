@@ -8,6 +8,7 @@ import '../providers/session_provider.dart';
 import '../widgets/pitch_stencil_overlay.dart';
 import '../widgets/upload_progress_dialog.dart';
 import '../models/delivery.dart';
+import 'delivery_result_screen.dart';
 
 class CameraScreen extends StatefulWidget {
   final int? sessionId;
@@ -318,7 +319,30 @@ class _CameraScreenState extends State<CameraScreen> {
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DeliveryResultScreen(delivery: delivery),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.analytics_outlined, size: 18),
+                label: const Text('View 2D Pitch Map & AI Breakdown'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CrickSenseColors.primaryGreen,
+                  foregroundColor: Colors.black,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: OutlinedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
                   Navigator.pop(context); // Return to dashboard
