@@ -1,0 +1,7 @@
+# Dataset lives in the cricket_ball_data/ folder next to this file
+path: cricket_ball_data
+train: train/images
+val: valid/images
+
+names:
+  0: cricketBall
