@@ -54,7 +54,17 @@ Thumbs.db
 .packages
 *.lock
 
-*.pt
+# Computer Vision / YOLO training artifacts & raw datasets
 runs/
 videos/
+output.mp4
+yolov8*.pt
+yolo11*.pt
+yolo26*.pt
 Dataset/cricket_ball_data/
+Dataset/cricket_ball/train/
+Dataset/cricket_ball/valid/
+Dataset/cricket_ball/test/
+Dataset/bat_and_pad/train/
+Dataset/bat_and_pad/valid/
+Dataset/bat_and_pad/test/

@@ -1,0 +1,11 @@
+# CrickSense Cricket Ball Detection Dataset Configuration
+# Download from: https://www.kaggle.com/datasets/kushagra3204/cricket-ball-dataset-for-yolo
+# Extract train/ and valid/ folders into this directory (Dataset/cricket_ball/).
+
+path: .
+train: train/images
+val: valid/images
+
+nc: 1
+names:
+  0: cricketBall
