@@ -57,8 +57,9 @@
 
 ### C. Computer Vision, AI & Physics (`Python Computer Vision/` & `YOLO Models/`)
 - **Object Detection**:
-  - Framework: Ultralytics YOLOv8 / YOLOv11 (Small/Nano variants: `yolov8n.pt` / `yolov8s.pt` for speed).
-  - Class: Cricket ball (single-class detector trained on Roboflow & Kaggle cricket ball datasets).
+  - Framework: Ultralytics YOLO (`YOLO26s` / `YOLOv8s`)
+  - **Cricket Ball Detector** (`YOLO Models/ball_detector.pt`): Single-class detector (`cricketBall`) trained on Kaggle `kushagra3204/cricket-ball-dataset-for-yolo` at 960px resolution (with optional COCO `sports ball` fallback when custom weights are absent).
+  - **Bat & Pad Detector** (`YOLO Models/bat_pad_yolo26s.pt`): Trained YOLO26s model (`bat`, `pad`) from Roboflow (`96.9% mAP@50`, `97.7% Recall`) integrated with spatial impact analysis (`pad_first` vs `bat_first` for LBW/edge detection).
 - **Tracking & Trajectory Smoothing**:
   - OpenCV (`cv2`) for frame reading, conversion, and annotated video generation.
   - Kalman Filter (Constant acceleration & gravity motion model) using `filterpy` or `numpy` to interpolate missing frames caused by high-velocity motion blur.
@@ -166,11 +167,15 @@ CrickSense/
 │   └── pubspec.yaml
 ├── Python Computer Vision/      # Standalone CV & AI Engine
 │   ├── src/
-│   │   ├── detector.py          # YOLO ball detection wrapper
+│   │   ├── schemas.py           # Typed detection, impact & telemetry schemas
+│   │   ├── video_reader.py      # OpenCV video frame & timestamp ingestion
+│   │   ├── detector.py          # Unified ball + bat/pad YOLO detectors & ImpactAnalyzer
 │   │   ├── tracker.py           # Kalman filter ball tracking & interpolation
 │   │   ├── calibrator.py        # Pitch homography & coordinate transform
 │   │   ├── metrics.py           # Speed, line, length & swing calculation
 │   │   └── coach.py             # Rule-based heuristics & LLM feedback generator
+│   ├── training/                # Ball detector training script & Colab GPU notebook
+│   ├── detect_video.py          # CLI entrypoint for unified ball/bat/pad video detection
 │   ├── pipeline.py              # CLI entrypoint: video in -> metrics & video out
 │   └── requirements.txt
 ├── Testing/                     # Integration tests & accuracy benchmark tests

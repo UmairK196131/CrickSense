@@ -42,11 +42,11 @@ Comprehensive engineering documentation has been established for Agile sprint ex
 
 ```
 CrickSense/
-├── Dataset/                     # Cricket ball detection datasets & annotations
-├── Documentation/               # Project proposals, context, tech-stack, uiux & sprints
+├── Dataset/                     # Cricket ball & bat/pad datasets and YAML configs
+├── Documentation/               # Project proposals, context, tech-stack, uiux, sprints & model metrics
 ├── FastAPI Backend/             # FastAPI REST service & async video processing
 ├── Flutter App/                 # Flutter mobile client (Dart)
-├── Python Computer Vision/      # Ball detection, Kalman tracking, homography & physics
+├── Python Computer Vision/      # Unified ball/bat/pad detection, impact analysis & YOLO training
 ├── Testing/                     # Automated unit and end-to-end test suites
 └── YOLO Models/                 # Trained YOLO weights (.pt)
 ```
