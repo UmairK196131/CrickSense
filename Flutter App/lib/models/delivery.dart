@@ -1,100 +1,137 @@
-import 'ai_feedback.dart';
+import 'json_utils.dart';
 
-enum DeliveryStatus { queued, processing, completed, failed }
-
+/// One delivery as stored by the backend.
 class Delivery {
-  final int id;
-  final int sessionId;
-  final int deliveryNumber;
-  final String? rawVideoPath;
-  final String? annotatedVideoPath;
-  final DeliveryStatus status;
-  final double releaseSpeedKph;
-  final double releaseSpeedMph;
-  final double pitchX; // Lateral distance from middle stump in meters (-0.5 to +0.5)
-  final double pitchY; // Longitudinal distance from batting stumps in meters (0 to 20.12)
-  final String lineClassification; // 'outside_off', 'off_stump', 'middle_stump', 'leg_stump', 'down_leg'
-  final String lengthClassification; // 'yorker', 'full', 'good_length', 'short', 'bouncer'
-  final double swingDeviationDeg;
-  final DateTime createdAt;
-  final AiFeedback? feedback;
-
-  const Delivery({
+  Delivery({
     required this.id,
     required this.sessionId,
     required this.deliveryNumber,
-    this.rawVideoPath,
-    this.annotatedVideoPath,
-    this.status = DeliveryStatus.completed,
-    required this.releaseSpeedKph,
-    required this.releaseSpeedMph,
-    required this.pitchX,
-    required this.pitchY,
-    required this.lineClassification,
-    required this.lengthClassification,
-    required this.swingDeviationDeg,
+    this.speed,
+    this.speedSource,
+    this.distance,
+    this.deliveryTime,
+    this.swingAngle,
+    required this.line,
+    required this.length,
+    this.pitchLocation,
+    this.pitchX,
+    this.pitchY,
+    required this.isAccurate,
+    required this.hitTarget,
+    required this.batsmanBeaten,
+    this.outcome,
+    required this.qualityScore,
+    required this.threatScore,
+    this.notes,
+    this.videoId,
     required this.createdAt,
-    this.feedback,
   });
 
-  String get formattedSpeed => '${releaseSpeedKph.toStringAsFixed(1)} km/h';
-  String get formattedSpeedMph => '${releaseSpeedMph.toStringAsFixed(1)} mph';
-  String get formattedLength => lengthClassification.replaceAll('_', ' ').toUpperCase();
-  String get formattedLine => lineClassification.replaceAll('_', ' ').toUpperCase();
+  final int id;
+  final int sessionId;
+  final int deliveryNumber;
+  final double? speed;
+  final String? speedSource; // "manual" or "calculated"
+  final double? distance;
+  final double? deliveryTime;
+  final double? swingAngle;
+  final String line;
+  final String length;
+  final String? pitchLocation;
+  final double? pitchX;
+  final double? pitchY;
+  final bool isAccurate;
+  final bool hitTarget;
+  final bool batsmanBeaten;
+  final String? outcome;
+  final double qualityScore;
+  final double threatScore;
+  final String? notes;
+  final int? videoId;
+  final DateTime createdAt;
 
-  factory Delivery.fromJson(Map<String, dynamic> json) {
-    return Delivery(
-      id: json['id'] ?? 0,
-      sessionId: json['session_id'] ?? 0,
-      deliveryNumber: json['delivery_number'] ?? 1,
-      rawVideoPath: json['raw_video_path'],
-      annotatedVideoPath: json['annotated_video_path'],
-      status: _parseStatus(json['status']),
-      releaseSpeedKph: (json['release_speed_kph'] as num?)?.toDouble() ?? 0.0,
-      releaseSpeedMph: (json['release_speed_mph'] as num?)?.toDouble() ?? 0.0,
-      pitchX: (json['pitch_x'] as num?)?.toDouble() ?? 0.0,
-      pitchY: (json['pitch_y'] as num?)?.toDouble() ?? 0.0,
-      lineClassification: json['line_classification'] ?? 'good_length',
-      lengthClassification: json['length_classification'] ?? 'off_stump',
-      swingDeviationDeg: (json['swing_deviation_deg'] as num?)?.toDouble() ?? 0.0,
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at']) ?? DateTime.now()
-          : DateTime.now(),
-      feedback: json['ai_feedback'] != null
-          ? AiFeedback.fromJson(json['ai_feedback'])
-          : null,
-    );
-  }
+  bool get isSpeedCalculated => speedSource == 'calculated';
 
-  static DeliveryStatus _parseStatus(dynamic value) {
-    switch (value?.toString().toLowerCase()) {
-      case 'queued':
-        return DeliveryStatus.queued;
-      case 'processing':
-        return DeliveryStatus.processing;
-      case 'completed':
-        return DeliveryStatus.completed;
-      case 'failed':
-      default:
-        return DeliveryStatus.completed;
-    }
-  }
+  factory Delivery.fromJson(Map<String, dynamic> json) => Delivery(
+        id: asInt(json['id']),
+        sessionId: asInt(json['session_id']),
+        deliveryNumber: asInt(json['delivery_number']),
+        speed: asDouble(json['speed']),
+        speedSource: json['speed_source'] as String?,
+        distance: asDouble(json['distance']),
+        deliveryTime: asDouble(json['delivery_time']),
+        swingAngle: asDouble(json['swing_angle']),
+        line: json['line'] as String,
+        length: json['length'] as String,
+        pitchLocation: json['pitch_location'] as String?,
+        pitchX: asDouble(json['pitch_x']),
+        pitchY: asDouble(json['pitch_y']),
+        isAccurate: json['is_accurate'] == true,
+        hitTarget: json['hit_target'] == true,
+        batsmanBeaten: json['batsman_beaten'] == true,
+        outcome: json['outcome'] as String?,
+        qualityScore: asDouble(json['delivery_quality_score']) ?? 0,
+        threatScore: asDouble(json['wicket_threat_score']) ?? 0,
+        notes: json['notes'] as String?,
+        videoId: json['video_id'] == null ? null : asInt(json['video_id']),
+        createdAt: asDate(json['created_at']),
+      );
+}
+
+/// Values from the delivery form, sent to POST/PUT.
+class DeliveryInput {
+  DeliveryInput({
+    this.deliveryNumber,
+    this.speed,
+    this.distance,
+    this.deliveryTime,
+    this.swingAngle,
+    required this.line,
+    required this.length,
+    this.pitchLocation,
+    this.pitchX,
+    this.pitchY,
+    this.isAccurate = false,
+    this.hitTarget = false,
+    this.batsmanBeaten = false,
+    this.outcome,
+    this.notes,
+    this.videoId,
+  });
+
+  final int? deliveryNumber;
+  final double? speed;
+  final double? distance;
+  final double? deliveryTime;
+  final double? swingAngle;
+  final String line;
+  final String length;
+  final String? pitchLocation;
+  final double? pitchX;
+  final double? pitchY;
+  final bool isAccurate;
+  final bool hitTarget;
+  final bool batsmanBeaten;
+  final String? outcome;
+  final String? notes;
+  final int? videoId;
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'session_id': sessionId,
-    'delivery_number': deliveryNumber,
-    'raw_video_path': rawVideoPath,
-    'annotated_video_path': annotatedVideoPath,
-    'status': status.name,
-    'release_speed_kph': releaseSpeedKph,
-    'release_speed_mph': releaseSpeedMph,
-    'pitch_x': pitchX,
-    'pitch_y': pitchY,
-    'line_classification': lineClassification,
-    'length_classification': lengthClassification,
-    'swing_deviation_deg': swingDeviationDeg,
-    'created_at': createdAt.toIso8601String(),
-    'ai_feedback': feedback?.toJson(),
-  };
+        if (deliveryNumber != null) 'delivery_number': deliveryNumber,
+        'speed': speed,
+        'distance': distance,
+        'delivery_time': deliveryTime,
+        'swing_angle': swingAngle,
+        'line': line,
+        'length': length,
+        'pitch_location': pitchLocation,
+        'pitch_x': pitchX,
+        'pitch_y': pitchY,
+        'is_accurate': isAccurate,
+        'hit_target': hitTarget,
+        'batsman_beaten': batsmanBeaten,
+        'outcome': outcome,
+        'notes': (notes == null || notes!.trim().isEmpty) ? null : notes!.trim(),
+        'video_id': videoId,
+      };
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DEVELOPMENT ONLY: allows plain HTTP so the app can reach the FastAPI server
+  on the emulator (10.0.2.2) or on your laptop's Wi-Fi IP address.
+  For a real deployment, serve the API over HTTPS and set cleartextTrafficPermitted="false".
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

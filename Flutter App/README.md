@@ -1,16 +1,14 @@
-# cricksense
+# CrickSense mobile app (Flutter)
 
-A new Flutter project.
+```bash
+flutter create --project-name cricksense --org com.cricksense --platforms android .
+# copy the two files from android_config/ into android/ (see the main README, section 8)
+flutter pub get
+flutter analyze && flutter test
+flutter run                                                  # emulator -> http://10.0.2.2:8000
+flutter run --dart-define=API_BASE_URL=http://<pc-ip>:8000   # real phone
+```
 
-## Getting Started
+The backend must be running first. See the main [README](../README.md) for details.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**Status:** this code has not yet been compiled. Run `flutter analyze` and `flutter test` first, and report any errors so they can be fixed.
