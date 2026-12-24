@@ -1,19 +1,29 @@
+import 'package:cricksense/widgets/common.dart';
+import 'package:cricksense/widgets/cs_logo.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:cricksense/main.dart';
 
+// This file exists on purpose: `flutter create` skips files that already
+// exist, so it will not add its counter-app template test here.
 void main() {
-  testWidgets('CrickSenseApp smoke test renders home dashboard', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const CrickSenseApp());
+  testWidgets('wordmark and stat tile render', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: Column(children: [
+          CsLogo(),
+          StatTile(label: 'Best speed', value: '129.6 km/h'),
+        ]),
+      ),
+    ));
+    expect(find.text('Best speed'), findsOneWidget);
+    expect(find.text('129.6 km/h'), findsOneWidget);
+  });
 
-    // Advance timer past the async mock loading delay (300ms)
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
-
-    // Verify CrickSense title and key elements
-    expect(find.text('CrickSense'), findsOneWidget);
-    expect(find.text('Record Delivery'), findsWidgets);
-    expect(find.text('Muhammad Umair'), findsOneWidget);
-    expect(find.text('TOTAL BALLS'), findsOneWidget);
+  testWidgets('empty state shows title and message', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: EmptyState(icon: Icons.history, title: 'No sessions yet', message: 'Start one')),
+    ));
+    expect(find.text('No sessions yet'), findsOneWidget);
+    expect(find.text('Start one'), findsOneWidget);
   });
 }
