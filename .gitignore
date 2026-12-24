@@ -54,6 +54,15 @@ Thumbs.db
 .packages
 *.lock
 
+# Database & Backend Uploads
+*.db
+*.sqlite
+*.sqlite3
+FastAPI Backend/uploads/videos/*
+!FastAPI Backend/uploads/videos/.gitkeep
+FastAPI Backend/uploads/photos/*
+!FastAPI Backend/uploads/photos/.gitkeep
+
 # Computer Vision / YOLO training artifacts & raw datasets
 runs/
 videos/

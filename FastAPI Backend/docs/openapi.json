@@ -1,0 +1,3091 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "CrickSense API",
+  "description": "Backend for the CrickSense cricket bowling performance analysis app. All statistics are calculated from values entered by the user; no AI is used.",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/auth/register": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Register",
+    "operationId": "register_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Login",
+    "operationId": "login_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/me": {
+   "get": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Me",
+    "operationId": "me_auth_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/auth/change-password": {
+   "post": {
+    "tags": [
+     "Authentication"
+    ],
+    "summary": "Change Password",
+    "operationId": "change_password_auth_change_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangePasswordRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/profile": {
+   "get": {
+    "tags": [
+     "Profile"
+    ],
+    "summary": "Get Profile",
+    "operationId": "get_profile_profile_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "Profile"
+    ],
+    "summary": "Update Profile",
+    "operationId": "update_profile_profile_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/profile/photo": {
+   "get": {
+    "tags": [
+     "Profile"
+    ],
+    "summary": "Get Photo",
+    "operationId": "get_photo_profile_photo_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Profile"
+    ],
+    "summary": "Upload Photo",
+    "operationId": "upload_photo_profile_photo_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_photo_profile_photo_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/sessions": {
+   "post": {
+    "tags": [
+     "Bowling sessions"
+    ],
+    "summary": "Create Session",
+    "operationId": "create_session_sessions_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "Bowling sessions"
+    ],
+    "summary": "List Sessions",
+    "operationId": "list_sessions_sessions_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Matches session name, location or notes",
+       "title": "Search"
+      },
+      "description": "Matches session name, location or notes"
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "YYYY-MM-DD (inclusive)",
+       "title": "Date From"
+      },
+      "description": "YYYY-MM-DD (inclusive)"
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "YYYY-MM-DD (inclusive)",
+       "title": "Date To"
+      },
+      "description": "YYYY-MM-DD (inclusive)"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "active",
+          "completed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SessionOut"
+         },
+         "title": "Response List Sessions Sessions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sessions/{session_id}": {
+   "get": {
+    "tags": [
+     "Bowling sessions"
+    ],
+    "summary": "Get Session",
+    "operationId": "get_session_sessions__session_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionDetailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Bowling sessions"
+    ],
+    "summary": "Update Session",
+    "operationId": "update_session_sessions__session_id__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Bowling sessions"
+    ],
+    "summary": "Delete Session",
+    "operationId": "delete_session_sessions__session_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sessions/{session_id}/finish": {
+   "post": {
+    "tags": [
+     "Bowling sessions"
+    ],
+    "summary": "Finish Session",
+    "operationId": "finish_session_sessions__session_id__finish_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sessions/{session_id}/deliveries": {
+   "post": {
+    "tags": [
+     "Deliveries"
+    ],
+    "summary": "Create Delivery",
+    "operationId": "create_delivery_sessions__session_id__deliveries_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeliveryCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeliveryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "Deliveries"
+    ],
+    "summary": "List Deliveries",
+    "operationId": "list_deliveries_sessions__session_id__deliveries_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DeliveryOut"
+         },
+         "title": "Response List Deliveries Sessions  Session Id  Deliveries Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deliveries/{delivery_id}": {
+   "get": {
+    "tags": [
+     "Deliveries"
+    ],
+    "summary": "Get Delivery",
+    "operationId": "get_delivery_deliveries__delivery_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "delivery_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Delivery Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeliveryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Deliveries"
+    ],
+    "summary": "Update Delivery",
+    "operationId": "update_delivery_deliveries__delivery_id__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "delivery_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Delivery Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeliveryUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeliveryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Deliveries"
+    ],
+    "summary": "Delete Delivery",
+    "operationId": "delete_delivery_deliveries__delivery_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "delivery_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Delivery Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sessions/{session_id}/videos": {
+   "post": {
+    "tags": [
+     "Videos"
+    ],
+    "summary": "Upload Video",
+    "operationId": "upload_video_sessions__session_id__videos_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_video_sessions__session_id__videos_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VideoOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "Videos"
+    ],
+    "summary": "List Videos",
+    "operationId": "list_videos_sessions__session_id__videos_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/VideoOut"
+         },
+         "title": "Response List Videos Sessions  Session Id  Videos Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/videos/{video_id}": {
+   "get": {
+    "tags": [
+     "Videos"
+    ],
+    "summary": "Get Video",
+    "operationId": "get_video_videos__video_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "video_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Video Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VideoOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Videos"
+    ],
+    "summary": "Delete Video",
+    "operationId": "delete_video_videos__video_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "video_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Video Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/videos/{video_id}/file": {
+   "get": {
+    "tags": [
+     "Videos"
+    ],
+    "summary": "Stream Video",
+    "description": "Return the video file (supports HTTP range requests, so the app can stream it).",
+    "operationId": "stream_video_videos__video_id__file_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "video_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Video Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dashboard/summary": {
+   "get": {
+    "tags": [
+     "Dashboard and reports"
+    ],
+    "summary": "Dashboard Summary",
+    "description": "Everything the home dashboard shows, calculated from the database.",
+    "operationId": "dashboard_summary_dashboard_summary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/reports/overview": {
+   "get": {
+    "tags": [
+     "Dashboard and reports"
+    ],
+    "summary": "Reports Overview",
+    "operationId": "reports_overview_reports_overview_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reports/session-comparison": {
+   "get": {
+    "tags": [
+     "Dashboard and reports"
+    ],
+    "summary": "Session Comparison",
+    "operationId": "session_comparison_reports_session_comparison_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_a",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "description": "First session id",
+       "title": "Session A"
+      },
+      "description": "First session id"
+     },
+     {
+      "name": "session_b",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "description": "Second session id",
+       "title": "Session B"
+      },
+      "description": "Second session id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reports/best-delivery": {
+   "get": {
+    "tags": [
+     "Dashboard and reports"
+    ],
+    "summary": "Best Delivery",
+    "operationId": "best_delivery_reports_best_delivery_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/reports/scoring-rules": {
+   "get": {
+    "tags": [
+     "Dashboard and reports"
+    ],
+    "summary": "Get Scoring Rules",
+    "description": "The formulas and weights used for every calculated value.",
+    "operationId": "get_scoring_rules_reports_scoring_rules_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/reports/pdf": {
+   "get": {
+    "tags": [
+     "Dashboard and reports"
+    ],
+    "summary": "Pdf Report",
+    "operationId": "pdf_report_reports_pdf_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Leave empty for an overall report",
+       "title": "Session Id"
+      },
+      "description": "Leave empty for an overall report"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/": {
+   "get": {
+    "tags": [
+     "Health"
+    ],
+    "summary": "Health",
+    "operationId": "health__get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/options": {
+   "get": {
+    "tags": [
+     "Health"
+    ],
+    "summary": "Options",
+    "description": "Option lists used by the mobile app's dropdowns.",
+    "operationId": "options_options_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Body_upload_photo_profile_photo_post": {
+    "properties": {
+     "photo": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Photo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "photo"
+    ],
+    "title": "Body_upload_photo_profile_photo_post"
+   },
+   "Body_upload_video_sessions__session_id__videos_post": {
+    "properties": {
+     "video": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Video",
+      "description": "Bowling video recorded on the phone or picked from the gallery"
+     },
+     "delivery_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Id",
+      "description": "Optional: link the video to one delivery"
+     }
+    },
+    "type": "object",
+    "required": [
+     "video"
+    ],
+    "title": "Body_upload_video_sessions__session_id__videos_post"
+   },
+   "CareerStats": {
+    "properties": {
+     "total_sessions": {
+      "type": "integer",
+      "title": "Total Sessions"
+     },
+     "total_deliveries": {
+      "type": "integer",
+      "title": "Total Deliveries"
+     },
+     "average_speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Speed"
+     },
+     "best_speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Speed"
+     },
+     "accuracy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accuracy"
+     },
+     "consistency_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consistency Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total_sessions",
+     "total_deliveries",
+     "average_speed",
+     "best_speed",
+     "accuracy",
+     "consistency_score"
+    ],
+    "title": "CareerStats"
+   },
+   "ChangePasswordRequest": {
+    "properties": {
+     "current_password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Current Password"
+     },
+     "new_password": {
+      "type": "string",
+      "title": "New Password"
+     },
+     "confirm_new_password": {
+      "type": "string",
+      "title": "Confirm New Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "current_password",
+     "new_password",
+     "confirm_new_password"
+    ],
+    "title": "ChangePasswordRequest"
+   },
+   "DeliveryCreate": {
+    "properties": {
+     "speed": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 200.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed",
+      "description": "km/h, typed by the user"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 40.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance",
+      "description": "metres, if measured"
+     },
+     "delivery_time": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Time",
+      "description": "seconds, if measured"
+     },
+     "swing_angle": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 45.0,
+        "minimum": -45.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Swing Angle",
+      "description": "degrees, if measured manually"
+     },
+     "line": {
+      "type": "string",
+      "enum": [
+       "Wide Outside Off",
+       "Outside Off",
+       "Off Stump",
+       "Middle Stump",
+       "Leg Stump",
+       "Outside Leg"
+      ],
+      "title": "Line"
+     },
+     "length": {
+      "type": "string",
+      "enum": [
+       "Yorker",
+       "Full Length",
+       "Good Length",
+       "Short of Good Length",
+       "Short Ball",
+       "Bouncer"
+      ],
+      "title": "Length"
+     },
+     "pitch_location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Location"
+     },
+     "pitch_x": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch X"
+     },
+     "pitch_y": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Y"
+     },
+     "is_accurate": {
+      "type": "boolean",
+      "title": "Is Accurate",
+      "default": false
+     },
+     "hit_target": {
+      "type": "boolean",
+      "title": "Hit Target",
+      "default": false
+     },
+     "batsman_beaten": {
+      "type": "boolean",
+      "title": "Batsman Beaten",
+      "default": false
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Dot Ball",
+         "Runs Scored",
+         "Boundary",
+         "Wicket",
+         "Wide",
+         "No Ball"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "video_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Video Id"
+     },
+     "delivery_number": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Number",
+      "description": "Leave empty to use the next number"
+     }
+    },
+    "type": "object",
+    "required": [
+     "line",
+     "length"
+    ],
+    "title": "DeliveryCreate"
+   },
+   "DeliveryOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "session_id": {
+      "type": "integer",
+      "title": "Session Id"
+     },
+     "delivery_number": {
+      "type": "integer",
+      "title": "Delivery Number"
+     },
+     "speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed"
+     },
+     "speed_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed Source"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance"
+     },
+     "delivery_time": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Time"
+     },
+     "swing_angle": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Swing Angle"
+     },
+     "line": {
+      "type": "string",
+      "title": "Line"
+     },
+     "length": {
+      "type": "string",
+      "title": "Length"
+     },
+     "pitch_location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Location"
+     },
+     "pitch_x": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch X"
+     },
+     "pitch_y": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Y"
+     },
+     "is_accurate": {
+      "type": "boolean",
+      "title": "Is Accurate"
+     },
+     "hit_target": {
+      "type": "boolean",
+      "title": "Hit Target"
+     },
+     "batsman_beaten": {
+      "type": "boolean",
+      "title": "Batsman Beaten"
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "delivery_quality_score": {
+      "type": "number",
+      "title": "Delivery Quality Score"
+     },
+     "wicket_threat_score": {
+      "type": "number",
+      "title": "Wicket Threat Score"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "video_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Video Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "session_id",
+     "delivery_number",
+     "speed",
+     "speed_source",
+     "distance",
+     "delivery_time",
+     "swing_angle",
+     "line",
+     "length",
+     "pitch_location",
+     "pitch_x",
+     "pitch_y",
+     "is_accurate",
+     "hit_target",
+     "batsman_beaten",
+     "outcome",
+     "delivery_quality_score",
+     "wicket_threat_score",
+     "notes",
+     "video_id",
+     "created_at"
+    ],
+    "title": "DeliveryOut"
+   },
+   "DeliveryUpdate": {
+    "properties": {
+     "speed": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 200.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed",
+      "description": "km/h, typed by the user"
+     },
+     "distance": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 40.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance",
+      "description": "metres, if measured"
+     },
+     "delivery_time": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Time",
+      "description": "seconds, if measured"
+     },
+     "swing_angle": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 45.0,
+        "minimum": -45.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Swing Angle",
+      "description": "degrees, if measured manually"
+     },
+     "line": {
+      "type": "string",
+      "enum": [
+       "Wide Outside Off",
+       "Outside Off",
+       "Off Stump",
+       "Middle Stump",
+       "Leg Stump",
+       "Outside Leg"
+      ],
+      "title": "Line"
+     },
+     "length": {
+      "type": "string",
+      "enum": [
+       "Yorker",
+       "Full Length",
+       "Good Length",
+       "Short of Good Length",
+       "Short Ball",
+       "Bouncer"
+      ],
+      "title": "Length"
+     },
+     "pitch_location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Location"
+     },
+     "pitch_x": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch X"
+     },
+     "pitch_y": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch Y"
+     },
+     "is_accurate": {
+      "type": "boolean",
+      "title": "Is Accurate",
+      "default": false
+     },
+     "hit_target": {
+      "type": "boolean",
+      "title": "Hit Target",
+      "default": false
+     },
+     "batsman_beaten": {
+      "type": "boolean",
+      "title": "Batsman Beaten",
+      "default": false
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Dot Ball",
+         "Runs Scored",
+         "Boundary",
+         "Wicket",
+         "Wide",
+         "No Ball"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "video_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Video Id"
+     },
+     "delivery_number": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Delivery Number"
+     }
+    },
+    "type": "object",
+    "required": [
+     "line",
+     "length",
+     "delivery_number"
+    ],
+    "title": "DeliveryUpdate"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LoginRequest": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginRequest"
+   },
+   "ProfileOut": {
+    "properties": {
+     "user_id": {
+      "type": "integer",
+      "title": "User Id"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "age": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age"
+     },
+     "bowling_style": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Style"
+     },
+     "bowling_arm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Arm"
+     },
+     "height": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height"
+     },
+     "has_profile_picture": {
+      "type": "boolean",
+      "title": "Has Profile Picture"
+     },
+     "profile_picture_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Picture Url"
+     },
+     "stats": {
+      "$ref": "#/components/schemas/CareerStats"
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "full_name",
+     "email",
+     "age",
+     "bowling_style",
+     "bowling_arm",
+     "height",
+     "has_profile_picture",
+     "profile_picture_url",
+     "stats"
+    ],
+    "title": "ProfileOut"
+   },
+   "ProfileUpdate": {
+    "properties": {
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "age": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 80.0,
+        "minimum": 8.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age"
+     },
+     "bowling_style": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Fast",
+         "Medium Fast",
+         "Medium",
+         "Spin"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Style"
+     },
+     "bowling_arm": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Right Arm",
+         "Left Arm"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Arm"
+     },
+     "height": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 250.0,
+        "minimum": 100.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height",
+      "description": "Height in centimetres (optional)"
+     }
+    },
+    "type": "object",
+    "title": "ProfileUpdate"
+   },
+   "RegisterRequest": {
+    "properties": {
+     "full_name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 2,
+      "title": "Full Name"
+     },
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     },
+     "confirm_password": {
+      "type": "string",
+      "title": "Confirm Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "full_name",
+     "email",
+     "password",
+     "confirm_password"
+    ],
+    "title": "RegisterRequest"
+   },
+   "SessionCreate": {
+    "properties": {
+     "session_name": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Session Name"
+     },
+     "bowling_style": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Fast",
+         "Medium Fast",
+         "Medium",
+         "Spin"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Style"
+     },
+     "bowling_arm": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Right Arm",
+         "Left Arm"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Arm"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "session_name"
+    ],
+    "title": "SessionCreate"
+   },
+   "SessionDetailOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "user_id": {
+      "type": "integer",
+      "title": "User Id"
+     },
+     "session_name": {
+      "type": "string",
+      "title": "Session Name"
+     },
+     "bowling_style": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Style"
+     },
+     "bowling_arm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Arm"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "start_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start Time"
+     },
+     "end_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Time"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "duration_seconds": {
+      "type": "integer",
+      "title": "Duration Seconds"
+     },
+     "total_deliveries": {
+      "type": "integer",
+      "title": "Total Deliveries"
+     },
+     "average_speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Speed"
+     },
+     "best_speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Speed"
+     },
+     "accuracy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accuracy"
+     },
+     "consistency_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consistency Score"
+     },
+     "average_quality_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Quality Score"
+     },
+     "average_threat_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Threat Score"
+     },
+     "video_count": {
+      "type": "integer",
+      "title": "Video Count"
+     },
+     "deliveries": {
+      "items": {
+       "$ref": "#/components/schemas/DeliveryOut"
+      },
+      "type": "array",
+      "title": "Deliveries"
+     },
+     "videos": {
+      "items": {
+       "$ref": "#/components/schemas/VideoOut"
+      },
+      "type": "array",
+      "title": "Videos"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "user_id",
+     "session_name",
+     "bowling_style",
+     "bowling_arm",
+     "location",
+     "notes",
+     "start_time",
+     "end_time",
+     "status",
+     "duration_seconds",
+     "total_deliveries",
+     "average_speed",
+     "best_speed",
+     "accuracy",
+     "consistency_score",
+     "average_quality_score",
+     "average_threat_score",
+     "video_count",
+     "deliveries",
+     "videos"
+    ],
+    "title": "SessionDetailOut"
+   },
+   "SessionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "user_id": {
+      "type": "integer",
+      "title": "User Id"
+     },
+     "session_name": {
+      "type": "string",
+      "title": "Session Name"
+     },
+     "bowling_style": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Style"
+     },
+     "bowling_arm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Arm"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "start_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Start Time"
+     },
+     "end_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Time"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "duration_seconds": {
+      "type": "integer",
+      "title": "Duration Seconds"
+     },
+     "total_deliveries": {
+      "type": "integer",
+      "title": "Total Deliveries"
+     },
+     "average_speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Speed"
+     },
+     "best_speed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Speed"
+     },
+     "accuracy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accuracy"
+     },
+     "consistency_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consistency Score"
+     },
+     "average_quality_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Quality Score"
+     },
+     "average_threat_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Threat Score"
+     },
+     "video_count": {
+      "type": "integer",
+      "title": "Video Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "user_id",
+     "session_name",
+     "bowling_style",
+     "bowling_arm",
+     "location",
+     "notes",
+     "start_time",
+     "end_time",
+     "status",
+     "duration_seconds",
+     "total_deliveries",
+     "average_speed",
+     "best_speed",
+     "accuracy",
+     "consistency_score",
+     "average_quality_score",
+     "average_threat_score",
+     "video_count"
+    ],
+    "title": "SessionOut"
+   },
+   "SessionUpdate": {
+    "properties": {
+     "session_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Name"
+     },
+     "bowling_style": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Fast",
+         "Medium Fast",
+         "Medium",
+         "Spin"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Style"
+     },
+     "bowling_arm": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "Right Arm",
+         "Left Arm"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bowling Arm"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "title": "SessionUpdate"
+   },
+   "TokenResponse": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "title": "Token Type",
+      "default": "bearer"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "expires_in",
+     "user"
+    ],
+    "title": "TokenResponse"
+   },
+   "UserOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "full_name",
+     "email",
+     "created_at"
+    ],
+    "title": "UserOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VideoOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "session_id": {
+      "type": "integer",
+      "title": "Session Id"
+     },
+     "file_name": {
+      "type": "string",
+      "title": "File Name"
+     },
+     "original_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original Name"
+     },
+     "file_size": {
+      "type": "integer",
+      "title": "File Size"
+     },
+     "content_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content Type"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "download_url": {
+      "type": "string",
+      "title": "Download Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "session_id",
+     "file_name",
+     "original_name",
+     "file_size",
+     "content_type",
+     "created_at",
+     "download_url"
+    ],
+    "title": "VideoOut"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "description": "Paste the access_token returned by /auth/login",
+    "scheme": "bearer"
+   }
+  }
+ }
+}
