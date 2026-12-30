@@ -14,13 +14,20 @@ import '../../widgets/pitch_picker.dart';
 import '../../widgets/upload_dialog.dart';
 
 /// Add a new delivery, or edit an existing one when [existing] is given.
-/// Every value here is entered by the user; nothing is detected automatically.
+/// Supports manual entry, distance/time calculation, and AI video tracking auto-fill.
 class DeliveryFormScreen extends StatefulWidget {
-  const DeliveryFormScreen({super.key, required this.sessionId, this.existing, this.videos = const []});
+  const DeliveryFormScreen({
+    super.key,
+    required this.sessionId,
+    this.existing,
+    this.videos = const [],
+    this.initialAnalysis,
+  });
 
   final int sessionId;
   final Delivery? existing;
   final List<VideoInfo> videos;
+  final VideoAnalysisResult? initialAnalysis;
 
   @override
   State<DeliveryFormScreen> createState() => _DeliveryFormScreenState();
@@ -50,6 +57,8 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
   late List<VideoInfo> _videos;
   bool _saving = false;
   bool _zoneSuggested = false;
+  bool _aiTracked = false;
+  String? _aiSummary;
 
   bool get _editing => widget.existing != null;
 
@@ -65,6 +74,7 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
     _swing = TextEditingController(text: fmt(d?.swingAngle));
     _notes = TextEditingController(text: d?.notes ?? '');
     _mode = (d?.isSpeedCalculated ?? false) ? SpeedMode.measured : SpeedMode.typed;
+    _aiTracked = d?.isSpeedAiTracked ?? false;
     _line = d?.line;
     _length = d?.length;
     _outcome = d?.outcome;
@@ -77,6 +87,9 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
     _videos = List.of(widget.videos);
     for (final c in [_distance, _time]) {
       c.addListener(() => setState(() {}));
+    }
+    if (widget.initialAnalysis != null) {
+      _applyAnalysis(widget.initialAnalysis!);
     }
   }
 
@@ -108,6 +121,56 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
     });
   }
 
+  void _applyAnalysis(VideoAnalysisResult analysis) {
+    _videoId = analysis.videoId;
+    if (!analysis.ballDetected) {
+      _aiSummary = analysis.message;
+      return;
+    }
+    _aiTracked = analysis.speed != null;
+    if (analysis.speed != null) {
+      _mode = SpeedMode.typed;
+      _speed.text = analysis.speed!.toStringAsFixed(1);
+    }
+    if (analysis.distance != null) {
+      _distance.text = analysis.distance!.toStringAsFixed(2);
+    }
+    if (analysis.deliveryTime != null) {
+      _time.text = analysis.deliveryTime!.toStringAsFixed(3);
+    }
+    if (analysis.swingAngle != null) {
+      _swing.text = analysis.swingAngle!.toStringAsFixed(1);
+    }
+    if (analysis.pitchX != null && analysis.pitchY != null) {
+      _pitchX = analysis.pitchX;
+      _pitchY = analysis.pitchY;
+    }
+    if (analysis.line != null && CricketOptions.lines.contains(analysis.line)) {
+      _line = analysis.line;
+    }
+    if (analysis.length != null && CricketOptions.lengths.contains(analysis.length)) {
+      _length = analysis.length;
+    }
+    _zoneSuggested = true;
+    _aiSummary = '${analysis.message} (Impact: ${analysis.impactVerdict.replaceAll('_', ' ')})';
+    if (_notes.text.trim().isEmpty) {
+      _notes.text = _aiSummary!;
+    }
+  }
+
+  Future<void> _analyzeSelectedVideo(int videoId) async {
+    final analysis = await analyzeVideoWithProgress(context, videoId: videoId);
+    if (analysis == null || !mounted) return;
+    setState(() => _applyAnalysis(analysis));
+    showMessage(
+      context,
+      analysis.ballDetected
+          ? 'Ball tracked (${analysis.speed?.toStringAsFixed(1) ?? '-'} km/h). Review and tap Save.'
+          : analysis.message,
+      error: !analysis.ballDetected,
+    );
+  }
+
   Future<void> _uploadVideo() async {
     final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
     if (file == null || !mounted) return;
@@ -117,6 +180,7 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
         _videos.add(video);
         _videoId = video.id;
       });
+      await _analyzeSelectedVideo(video.id);
     }
   }
 
@@ -126,8 +190,9 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
     final input = DeliveryInput(
       deliveryNumber: int.tryParse(_number.text.trim()),
       speed: measured ? null : _parse(_speed),
-      distance: measured ? _parse(_distance) : null,
-      deliveryTime: measured ? _parse(_time) : null,
+      speedSource: (!measured && _aiTracked && _parse(_speed) != null) ? 'ai_tracked' : null,
+      distance: _parse(_distance),
+      deliveryTime: _parse(_time),
       swingAngle: _parse(_swing),
       line: _line!,
       length: _length!,
@@ -181,25 +246,45 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
                 prefixIcon: const Icon(Icons.tag),
               ),
             ),
+            if (_aiSummary != null) ...[
+              const SizedBox(height: 12),
+              AppCard(
+                highlight: _aiTracked,
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Icon(_aiTracked ? Icons.auto_awesome : Icons.info_outline, color: _aiTracked ? AppColors.green : AppColors.amber),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(_aiSummary!, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             SegmentedButton<SpeedMode>(
               segments: const [
-                ButtonSegment(value: SpeedMode.typed, icon: Icon(Icons.keyboard_outlined), label: Text('Enter speed')),
+                ButtonSegment(value: SpeedMode.typed, icon: Icon(Icons.keyboard_outlined), label: Text('Enter / AI speed')),
                 ButtonSegment(value: SpeedMode.measured, icon: Icon(Icons.calculate_outlined), label: Text('Distance & time')),
               ],
               selected: {_mode},
-              onSelectionChanged: (s) => setState(() => _mode = s.first),
+              onSelectionChanged: (s) => setState(() {
+                _mode = s.first;
+                if (_mode == SpeedMode.measured) _aiTracked = false;
+              }),
             ),
             const SizedBox(height: 12),
             if (_mode == SpeedMode.typed)
               TextFormField(
                 controller: _speed,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) => _aiTracked = false,
                 validator: Validators.optionalNumber(min: 1, max: 200, positive: true, unit: ' km/h'),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Bowling speed (km/h)',
-                  helperText: 'From a speed gun or app. Saved as a manually entered value.',
-                  prefixIcon: Icon(Icons.speed),
+                  helperText: _aiTracked
+                      ? 'Auto-extracted from video via AI ball tracking.'
+                      : 'From a speed gun, AI video analysis, or typed manually.',
+                  prefixIcon: const Icon(Icons.speed),
                 ),
               )
             else ...[
@@ -268,6 +353,7 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
                 child: Text('Suggested from the pitch diagram — change them if needed.', style: TextStyle(fontSize: 12, color: AppColors.green)),
               ),
             DropdownButtonFormField<String>(
+              key: ValueKey('line_$_line'),
               initialValue: _line,
               decoration: const InputDecoration(labelText: 'Line'),
               items: [for (final l in CricketOptions.lines) DropdownMenuItem(value: l, child: Text(l))],
@@ -276,6 +362,7 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              key: ValueKey('length_$_length'),
               initialValue: _length,
               decoration: const InputDecoration(labelText: 'Length'),
               items: [for (final l in CricketOptions.lengths) DropdownMenuItem(value: l, child: Text(l))],
@@ -315,6 +402,7 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
             ),
             const _Section('Video and notes'),
             DropdownButtonFormField<int?>(
+              key: ValueKey('video_$_videoId'),
               initialValue: _videos.any((v) => v.id == _videoId) ? _videoId : null,
               decoration: const InputDecoration(labelText: 'Delivery video (optional)'),
               items: [
@@ -323,9 +411,17 @@ class _DeliveryFormScreenState extends State<DeliveryFormScreen> {
               ],
               onChanged: (v) => setState(() => _videoId = v),
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(onPressed: _uploadVideo, icon: const Icon(Icons.upload_outlined), label: const Text('Upload a video from the gallery')),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton.icon(onPressed: _uploadVideo, icon: const Icon(Icons.upload_outlined), label: const Text('Upload & analyze video')),
+                if (_videoId != null)
+                  TextButton.icon(
+                    onPressed: () => _analyzeSelectedVideo(_videoId!),
+                    icon: const Icon(Icons.auto_awesome, color: AppColors.green),
+                    label: const Text('Analyze selected video with AI'),
+                  ),
+              ],
             ),
             TextFormField(
               controller: _notes,

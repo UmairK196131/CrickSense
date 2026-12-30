@@ -51,6 +51,7 @@ class Delivery {
   final DateTime createdAt;
 
   bool get isSpeedCalculated => speedSource == 'calculated';
+  bool get isSpeedAiTracked => speedSource == 'ai_tracked';
 
   factory Delivery.fromJson(Map<String, dynamic> json) => Delivery(
         id: asInt(json['id']),
@@ -83,6 +84,7 @@ class DeliveryInput {
   DeliveryInput({
     this.deliveryNumber,
     this.speed,
+    this.speedSource,
     this.distance,
     this.deliveryTime,
     this.swingAngle,
@@ -101,6 +103,7 @@ class DeliveryInput {
 
   final int? deliveryNumber;
   final double? speed;
+  final String? speedSource;
   final double? distance;
   final double? deliveryTime;
   final double? swingAngle;
@@ -119,6 +122,7 @@ class DeliveryInput {
   Map<String, dynamic> toJson() => {
         if (deliveryNumber != null) 'delivery_number': deliveryNumber,
         'speed': speed,
+        if (speedSource != null) 'speed_source': speedSource,
         'distance': distance,
         'delivery_time': deliveryTime,
         'swing_angle': swingAngle,

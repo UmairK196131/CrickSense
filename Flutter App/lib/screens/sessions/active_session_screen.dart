@@ -101,7 +101,33 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
   Future<void> _pickVideo() async {
     final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
     if (file == null || !mounted) return;
-    await uploadVideoWithProgress(context, sessionId: widget.sessionId, path: file.path, fileName: file.name);
+    final uploaded = await uploadVideoWithProgress(context, sessionId: widget.sessionId, path: file.path, fileName: file.name);
+    if (uploaded == null || !mounted) return;
+    final runAi = await confirmDialog(
+      context,
+      title: 'Analyze with AI?',
+      message: 'Run automated cricket-ball tracking and speed estimation on this video now?',
+      confirm: 'Analyze with AI',
+    );
+    if (!mounted) return;
+    if (runAi) {
+      final analysis = await analyzeVideoWithProgress(context, videoId: uploaded.id);
+      if (analysis != null && mounted) {
+        if (!analysis.ballDetected) {
+          showMessage(context, analysis.message, error: true);
+        }
+        await Navigator.push<Delivery>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DeliveryFormScreen(
+              sessionId: widget.sessionId,
+              videos: [...?_detail?.videos, uploaded],
+              initialAnalysis: analysis,
+            ),
+          ),
+        );
+      }
+    }
     await _load();
   }
 

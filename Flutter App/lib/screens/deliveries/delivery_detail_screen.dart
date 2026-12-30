@@ -86,12 +86,23 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                     const SizedBox(width: 6),
                     const Padding(padding: EdgeInsets.only(bottom: 6), child: Text('km/h')),
                     const Spacer(),
-                    if (d.speedSource != null) Tag(d.isSpeedCalculated ? 'Calculated' : 'Manually entered', color: d.isSpeedCalculated ? AppColors.blue : AppColors.green),
+                    if (d.speedSource != null)
+                      Tag(
+                        d.isSpeedAiTracked
+                            ? 'AI Tracked'
+                            : (d.isSpeedCalculated ? 'Calculated' : 'Manually entered'),
+                        color: d.isSpeedAiTracked
+                            ? AppColors.green
+                            : (d.isSpeedCalculated ? AppColors.blue : AppColors.green),
+                      ),
                   ]),
-                  if (d.isSpeedCalculated && d.distance != null && d.deliveryTime != null)
+                  if ((d.isSpeedCalculated || d.isSpeedAiTracked) && d.distance != null && d.deliveryTime != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text('${d.distance} m ÷ ${d.deliveryTime} s × 3.6 = ${d.speed!.toStringAsFixed(2)} km/h'),
+                      child: Text(
+                        '${d.distance} m ÷ ${d.deliveryTime} s × 3.6 = ${d.speed!.toStringAsFixed(2)} km/h'
+                        '${d.isSpeedAiTracked ? ' (from video tracking)' : ''}',
+                      ),
                     ),
                   if (d.speed == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('No speed was recorded for this delivery.')),
                 ],
@@ -124,7 +135,11 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Column(children: [
                 InfoRow('Delivery number', '#${d.deliveryNumber}'),
-                InfoRow('Swing angle', d.swingAngle == null ? 'Not measured' : '${d.swingAngle!.toStringAsFixed(1)}°', badge: d.swingAngle == null ? null : 'manual'),
+                InfoRow(
+                  'Swing angle',
+                  d.swingAngle == null ? 'Not measured' : '${d.swingAngle!.toStringAsFixed(1)}°',
+                  badge: d.swingAngle == null ? null : (d.isSpeedAiTracked ? 'AI' : 'manual'),
+                ),
                 InfoRow('Line', d.line),
                 InfoRow('Length', d.length),
                 InfoRow('Pitch location', d.pitchLocation ?? 'Not recorded'),

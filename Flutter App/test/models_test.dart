@@ -1,6 +1,7 @@
 import 'package:cricksense/models/bowling_session.dart';
 import 'package:cricksense/models/delivery.dart';
 import 'package:cricksense/models/report_models.dart';
+import 'package:cricksense/models/video_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -40,5 +41,42 @@ void main() {
     final json = DeliveryInput(line: 'Off Stump', length: 'Good Length', notes: '   ').toJson();
     expect(json['notes'], isNull);
     expect(json.containsKey('delivery_number'), isFalse);
+    expect(json.containsKey('speed_source'), isFalse);
+  });
+
+  test('video analysis result and ai_tracked speed source parse cleanly', () {
+    final analysis = VideoAnalysisResult.fromJson({
+      'video_id': 7,
+      'ball_detected': true,
+      'speed': 131.4,
+      'distance': 16.4,
+      'delivery_time': 0.45,
+      'swing_angle': 1.9,
+      'line': 'Outside Off',
+      'length': 'Good Length',
+      'pitch_location': 'Good Length / Outside Off (6.8 m)',
+      'pitch_x': 0.41,
+      'pitch_y': 0.34,
+      'bounce_frame': 8,
+      'ball_detected_frames': 12,
+      'frames_processed': 15,
+      'detection_method': 'motion_fallback',
+      'impact_verdict': 'no_impact',
+      'annotated_available': true,
+      'annotated_url': '/videos/7/annotated',
+      'message': 'Ball tracked across 12/15 frames.',
+    });
+    expect(analysis.ballDetected, isTrue);
+    expect(analysis.speed, closeTo(131.4, 0.001));
+    expect(analysis.annotatedAvailable, isTrue);
+
+    final aiInput = DeliveryInput(
+      speed: analysis.speed,
+      speedSource: 'ai_tracked',
+      line: analysis.line!,
+      length: analysis.length!,
+      videoId: analysis.videoId,
+    ).toJson();
+    expect(aiInput['speed_source'], 'ai_tracked');
   });
 }

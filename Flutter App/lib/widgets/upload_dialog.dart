@@ -49,3 +49,40 @@ Future<VideoInfo?> uploadVideoWithProgress(BuildContext context, {required int s
     progress.dispose();
   }
 }
+
+/// Runs automated AI ball-tracking & pitch analysis on an uploaded video.
+Future<VideoAnalysisResult?> analyzeVideoWithProgress(BuildContext context, {required int videoId}) async {
+  final service = context.read<VideoService>();
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text('Analyzing delivery video'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LinearProgressIndicator(minHeight: 6, color: AppColors.green, backgroundColor: AppColors.border),
+            SizedBox(height: 14),
+            Text('Detecting ball, tracking trajectory, and calculating pitch speed…'),
+          ],
+        ),
+      ),
+    ),
+  );
+  try {
+    final result = await service.analyze(videoId);
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+    return result;
+  } catch (e) {
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+      showMessage(context, e.toString(), error: true);
+    }
+    return null;
+  }
+}

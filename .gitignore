@@ -65,7 +65,7 @@ FastAPI Backend/uploads/photos/*
 
 # Computer Vision / YOLO training artifacts & raw datasets
 runs/
-videos/
+/videos/
 output.mp4
 yolov8*.pt
 yolo11*.pt
