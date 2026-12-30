@@ -17,6 +17,7 @@ SESSION_STATUSES = (SESSION_ACTIVE, SESSION_COMPLETED)
 
 SPEED_MANUAL = "manual"          # the bowler typed the speed
 SPEED_CALCULATED = "calculated"  # speed = distance / time x 3.6
+SPEED_AI_TRACKED = "ai_tracked"  # extracted automatically from video ball tracking
 
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".3gp", ".mkv", ".webm", ".avi")
 PHOTO_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")

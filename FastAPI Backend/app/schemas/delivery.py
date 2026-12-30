@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -7,7 +7,11 @@ from app.schemas.common import LengthOption, LineOption, OutcomeOption
 
 
 class DeliveryBase(BaseModel):
-    speed: Optional[float] = Field(default=None, gt=0, le=200, description="km/h, typed by the user")
+    speed: Optional[float] = Field(default=None, gt=0, le=200, description="km/h, typed or AI-tracked")
+    speed_source: Optional[Literal["manual", "calculated", "ai_tracked"]] = Field(
+        default=None,
+        description="Optional override ('ai_tracked' when auto-extracted from video)",
+    )
     distance: Optional[float] = Field(default=None, gt=0, le=40, description="metres, if measured")
     delivery_time: Optional[float] = Field(default=None, gt=0, le=10, description="seconds, if measured")
     swing_angle: Optional[float] = Field(default=None, ge=-45, le=45, description="degrees, if measured manually")

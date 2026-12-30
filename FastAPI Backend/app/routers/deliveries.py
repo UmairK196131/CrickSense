@@ -16,7 +16,7 @@ router = APIRouter(tags=["Deliveries"])
 def _apply_fields(delivery: Delivery, body, db: Session, session: BowlingSession) -> None:
     """Copy the form values onto the delivery and (re)calculate speed and scores."""
     try:
-        speed, source = resolve_speed(body.speed, body.distance, body.delivery_time)
+        speed, source = resolve_speed(body.speed, body.distance, body.delivery_time, body.speed_source)
     except CalculationError as exc:
         raise HTTPException(422, str(exc)) from exc
 

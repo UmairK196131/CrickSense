@@ -1,4 +1,5 @@
 """Helpers shared by the session, delivery, video and report routers."""
+import json
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
@@ -55,6 +56,13 @@ def duration_seconds(session: BowlingSession) -> int:
 
 
 def video_to_dict(video: Video) -> dict:
+    analysis = None
+    if getattr(video, "analysis_json", None):
+        try:
+            analysis = json.loads(video.analysis_json)
+        except (ValueError, TypeError):
+            analysis = None
+    has_annotated = bool(getattr(video, "annotated_file_path", None))
     return {
         "id": video.id,
         "session_id": video.session_id,
@@ -64,6 +72,9 @@ def video_to_dict(video: Video) -> dict:
         "content_type": video.content_type,
         "created_at": as_utc(video.created_at),
         "download_url": f"/videos/{video.id}/file",
+        "has_annotated": has_annotated,
+        "annotated_url": f"/videos/{video.id}/annotated" if has_annotated else None,
+        "analysis": analysis,
     }
 
 

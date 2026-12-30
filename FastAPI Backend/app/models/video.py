@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -18,6 +18,8 @@ class Video(Base):
     file_path: Mapped[str] = mapped_column(String(255), nullable=False)      # path relative to the upload folder
     file_size: Mapped[int] = mapped_column(Integer, nullable=False)          # bytes
     content_type: Mapped[Optional[str]] = mapped_column(String(100))
+    annotated_file_path: Mapped[Optional[str]] = mapped_column(String(255))
+    analysis_json: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     session: Mapped["BowlingSession"] = relationship(back_populates="videos")

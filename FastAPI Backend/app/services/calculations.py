@@ -18,7 +18,7 @@ import math
 from dataclasses import dataclass
 from typing import Iterable, Optional, Sequence
 
-from app.constants import SPEED_CALCULATED, SPEED_MANUAL
+from app.constants import SPEED_AI_TRACKED, SPEED_CALCULATED, SPEED_MANUAL
 
 # ---------------------------------------------------------------------------
 # 1. Bowling speed
@@ -43,12 +43,16 @@ def calculate_speed_kmh(distance_m: float, time_s: float) -> float:
 
 
 def resolve_speed(
-    speed: Optional[float], distance_m: Optional[float], time_s: Optional[float]
+    speed: Optional[float],
+    distance_m: Optional[float],
+    time_s: Optional[float],
+    speed_source: Optional[str] = None,
 ) -> tuple[Optional[float], Optional[str]]:
     """Decide which speed to store and where it came from.
 
     Rules (kept deliberately simple):
     * distance AND time given, no speed  -> speed is calculated ("calculated")
+    * speed given with speed_source="ai_tracked" -> stored as "ai_tracked"
     * speed given                        -> speed is stored as typed ("manual")
       (distance and time may still be stored as extra information)
     * nothing given                      -> no speed is recorded
@@ -57,7 +61,8 @@ def resolve_speed(
     if speed is not None:
         if speed <= 0:
             raise CalculationError("Speed must be greater than zero.")
-        return round(speed, 2), SPEED_MANUAL
+        source = SPEED_AI_TRACKED if speed_source == SPEED_AI_TRACKED else SPEED_MANUAL
+        return round(speed, 2), source
     if distance_m is not None and time_s is not None:
         return calculate_speed_kmh(distance_m, time_s), SPEED_CALCULATED
     return None, None

@@ -1,5 +1,5 @@
 """Database engine, session factory and schema initialisation (SQLite + SQLAlchemy)."""
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import get_settings
@@ -41,4 +41,14 @@ def init_db(bind=None) -> None:
     """Create all tables if they do not exist yet (schema initialisation)."""
     from app import models  # noqa: F401  (registers every model on Base.metadata)
 
-    Base.metadata.create_all(bind=bind or engine)
+    target_engine = bind or engine
+    Base.metadata.create_all(bind=target_engine)
+
+    # Idempotently migrate existing SQLite databases when new optional columns are added.
+    if str(target_engine.url).startswith("sqlite"):
+        with target_engine.begin() as conn:
+            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(videos)"))}
+            if "annotated_file_path" not in cols:
+                conn.execute(text("ALTER TABLE videos ADD COLUMN annotated_file_path VARCHAR(255)"))
+            if "analysis_json" not in cols:
+                conn.execute(text("ALTER TABLE videos ADD COLUMN analysis_json TEXT"))
